@@ -14,7 +14,7 @@ import (
 func main() {
 	cfg := config.MustLoad()
 
-	_, err := db.Connect(cfg.DATABASE_URL)
+	db, err := db.Connect(cfg.DATABASE_URL)
 	if err != nil {
 		log.Fatalf("main.db.connect: %v", err)
 	}
@@ -24,6 +24,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", handlers.Healthz)
+	mux.HandleFunc("GET /listings", handlers.Listings(db))
 
 	srv := http.Server{
 		Addr:         ":" + cfg.Port,
@@ -32,7 +33,7 @@ func main() {
 		WriteTimeout: time.Second * 30,
 		IdleTimeout:  time.Second * 60,
 	}
-	fmt.Printf("OLX API Server Started at PORT %v", srv.Addr)
+	fmt.Println("OLX API Server Started at PORT %v", srv.Addr)
 	if err := srv.ListenAndServe(); err != nil {
 		log.Fatalf("Server Failed: %v", err)
 	}
