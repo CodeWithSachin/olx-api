@@ -7,11 +7,17 @@ import (
 	"time"
 
 	"github.com/CodeWithSachin/olx-api/internal/config"
+	"github.com/CodeWithSachin/olx-api/internal/db"
 	"github.com/CodeWithSachin/olx-api/internal/handlers"
 )
 
 func main() {
 	cfg := config.MustLoad()
+
+	_, err := db.Connect(cfg.DATABASE_URL)
+	if err != nil {
+		log.Fatalf("main.db.connect: %v", err)
+	}
 
 	fmt.Println("Starting OLX API Server")
 
